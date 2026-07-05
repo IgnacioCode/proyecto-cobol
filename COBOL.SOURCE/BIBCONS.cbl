@@ -22,15 +22,9 @@
            05 HV-MODO                 PIC X(1).
            05 HV-EST-ACTIVO           PIC X(1).
            05 HV-COD-LIBRO            PIC X(10).
-           05 HV-TIT-LIKE.
-              10 HV-TIT-LEN           PIC S9(4) COMP.
-              10 HV-TIT-TEXT          PIC X(41).
-           05 HV-AUT-LIKE.
-              10 HV-AUT-LEN           PIC S9(4) COMP.
-              10 HV-AUT-TEXT          PIC X(31).
-           05 HV-CAT-LIKE.
-              10 HV-CAT-LEN           PIC S9(4) COMP.
-              10 HV-CAT-TEXT          PIC X(18).
+           05 HV-TIT-LIKE             PIC X(41).
+           05 HV-AUT-LIKE             PIC X(31).
+           05 HV-CAT-LIKE             PIC X(18).
        01 HV-RESULTADO.
            05 HV-RES-COD              PIC X(10).
            05 HV-RES-TIT              PIC X(60).
@@ -50,7 +44,7 @@
            05 FILLER                  PIC X(92) VALUE SPACES.
       *
        01 WS-CONSTANTES.
-           05 WS-MAPSET               PIC X(8) VALUE 'BIBCONS'.
+           05 WS-MAPSET               PIC X(8) VALUE 'BMSCONS'.
            05 WS-MAPA                 PIC X(8) VALUE 'BIBCONS'.
            05 WS-FILAS-PAGINA         PIC S9(4) COMP VALUE 8.
       *
@@ -220,33 +214,33 @@
            PERFORM ARMAR-LIKE-CATEGORIA.
       *
        ARMAR-LIKE-TITULO.
-           MOVE SPACES TO HV-TIT-TEXT
-           MOVE FUNCTION TRIM(CA-TITULO) TO HV-TIT-TEXT
+           MOVE SPACES TO HV-TIT-LIKE
+           MOVE FUNCTION TRIM(CA-TITULO) TO HV-TIT-LIKE
            COMPUTE WS-LEN =
                FUNCTION LENGTH(FUNCTION TRIM(CA-TITULO))
-           COMPUTE HV-TIT-LEN = WS-LEN + 1
-           IF HV-TIT-LEN > 1
-               MOVE '%' TO HV-TIT-TEXT(HV-TIT-LEN:1)
+           IF WS-LEN > ZERO
+               ADD 1 TO WS-LEN
+               MOVE '%' TO HV-TIT-LIKE(WS-LEN:1)
            END-IF.
       *
        ARMAR-LIKE-AUTOR.
-           MOVE SPACES TO HV-AUT-TEXT
-           MOVE FUNCTION TRIM(CA-AUTOR) TO HV-AUT-TEXT
+           MOVE SPACES TO HV-AUT-LIKE
+           MOVE FUNCTION TRIM(CA-AUTOR) TO HV-AUT-LIKE
            COMPUTE WS-LEN =
                FUNCTION LENGTH(FUNCTION TRIM(CA-AUTOR))
-           COMPUTE HV-AUT-LEN = WS-LEN + 1
-           IF HV-AUT-LEN > 1
-               MOVE '%' TO HV-AUT-TEXT(HV-AUT-LEN:1)
+           IF WS-LEN > ZERO
+               ADD 1 TO WS-LEN
+               MOVE '%' TO HV-AUT-LIKE(WS-LEN:1)
            END-IF.
       *
        ARMAR-LIKE-CATEGORIA.
-           MOVE SPACES TO HV-CAT-TEXT
-           MOVE FUNCTION TRIM(CA-CATEGORIA) TO HV-CAT-TEXT
+           MOVE SPACES TO HV-CAT-LIKE
+           MOVE FUNCTION TRIM(CA-CATEGORIA) TO HV-CAT-LIKE
            COMPUTE WS-LEN =
                FUNCTION LENGTH(FUNCTION TRIM(CA-CATEGORIA))
-           COMPUTE HV-CAT-LEN = WS-LEN + 1
-           IF HV-CAT-LEN > 1
-               MOVE '%' TO HV-CAT-TEXT(HV-CAT-LEN:1)
+           IF WS-LEN > ZERO
+               ADD 1 TO WS-LEN
+               MOVE '%' TO HV-CAT-LIKE(WS-LEN:1)
            END-IF.
       *
        ABRIR-CURSOR.

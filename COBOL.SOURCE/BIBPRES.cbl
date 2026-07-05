@@ -52,7 +52,7 @@
            05 FILLER                  PIC X(192) VALUE SPACES.
       *
        01 WS-CONSTANTES.
-           05 WS-MAPSET               PIC X(8) VALUE 'BIBPRES'.
+           05 WS-MAPSET               PIC X(8) VALUE 'BMSPRES'.
            05 WS-MAPA                 PIC X(8) VALUE 'BIBPRES'.
       *
        01 WS-CONTROL.

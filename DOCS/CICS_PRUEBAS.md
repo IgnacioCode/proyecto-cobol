@@ -43,26 +43,17 @@ JCL:
 Desde la raiz del repo:
 
 ```bash
-zowe files upload file-to-data-set "BMS.SOURCE/BIBMENU.bms" \
-  "KC02814.GRUPO6.BMS.SOURCE(BIBMENU)"
-zowe files upload file-to-data-set "BMS.SOURCE/BIBCONS.bms" \
-  "KC02814.GRUPO6.BMS.SOURCE(BIBCONS)"
-zowe files upload file-to-data-set "BMS.SOURCE/BIBPRES.bms" \
-  "KC02814.GRUPO6.BMS.SOURCE(BIBPRES)"
+zowe files upload file-to-data-set "BMS.SOURCE/BIBMENU.bms" "KC02814.GRUPO6.BMS.SOURCE(BIBMENU)"
+zowe files upload file-to-data-set "BMS.SOURCE/BIBCONS.bms" "KC02814.GRUPO6.BMS.SOURCE(BIBCONS)"
+zowe files upload file-to-data-set "BMS.SOURCE/BIBPRES.bms" "KC02814.GRUPO6.BMS.SOURCE(BIBPRES)"
 
-zowe files upload file-to-data-set "COBOL.SOURCE/BIBMENU.cbl" \
-  "KC02814.GRUPO6.COBOL.SOURCE(BIBMENU)"
-zowe files upload file-to-data-set "COBOL.SOURCE/BIBCONS.cbl" \
-  "KC02814.GRUPO6.COBOL.SOURCE(BIBCONS)"
-zowe files upload file-to-data-set "COBOL.SOURCE/BIBPRES.cbl" \
-  "KC02814.GRUPO6.COBOL.SOURCE(BIBPRES)"
+zowe files upload file-to-data-set "COBOL.SOURCE/BIBMENU.cbl" "KC02814.GRUPO6.COBOL.SOURCE(BIBMENU)"
+zowe files upload file-to-data-set "COBOL.SOURCE/BIBCONS.cbl" "KC02814.GRUPO6.COBOL.SOURCE(BIBCONS)"
+zowe files upload file-to-data-set "COBOL.SOURCE/BIBPRES.cbl" "KC02814.GRUPO6.COBOL.SOURCE(BIBPRES)"
 
-zowe files upload file-to-data-set "JCL.SOURCE/CICSMAP.jcl" \
-  "KC02814.GRUPO6.JCL.SOURCE(CICSMAP)"
-zowe files upload file-to-data-set "JCL.SOURCE/CICSPGM.jcl" \
-  "KC02814.GRUPO6.JCL.SOURCE(CICSPGM)"
-zowe files upload file-to-data-set "JCL.SOURCE/CICSBIND.jcl" \
-  "KC02814.GRUPO6.JCL.SOURCE(CICSBIND)"
+zowe files upload file-to-data-set "JCL.SOURCE/CICSMAP.jcl" "KC02814.GRUPO6.JCL.SOURCE(CICSMAP)"
+zowe files upload file-to-data-set "JCL.SOURCE/CICSPGM.jcl" "KC02814.GRUPO6.JCL.SOURCE(CICSPGM)"
+zowe files upload file-to-data-set "JCL.SOURCE/CICSBIND.jcl" "KC02814.GRUPO6.JCL.SOURCE(CICSBIND)"
 ```
 
 ## 2. Compilar mapas BMS

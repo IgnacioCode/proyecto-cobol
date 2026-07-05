@@ -17,7 +17,7 @@
            05 FILLER                  PIC X(192) VALUE SPACES.
       *
        01 WS-CONSTANTES.
-           05 WS-MAPSET               PIC X(8) VALUE 'BIBMENU'.
+           05 WS-MAPSET               PIC X(8) VALUE 'BMSMENU'.
            05 WS-MAPA                 PIC X(8) VALUE 'BIBMENU'.
            05 WS-MSG-USUARIOS         PIC X(79)
               VALUE 'USUARIOS SE MANTIENE POR BATCH USUMANT'.
