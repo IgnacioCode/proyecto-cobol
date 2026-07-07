@@ -4,12 +4,12 @@
 //*==============================================================*
 //* COMPILA UN MAPA BMS DEL SISTEMA DE BIBLIOTECA                *
 //* CAMBIAR MAPA Y MAPSET SEGUN LA PANTALLA A COMPILAR.         *
-//* BIBMENU/BMSMENU, BIBCONS/BMSCONS, BIBPRES/BMSPRES.          *
+//* BIBME06/BIBME06, BIBCO06/BIBCO06, BIBPR06/BIBPR06.          *
 //* GENERA:                                                      *
 //* - LOAD DEL MAPSET EN KC02814.GRUPO6.LOAD.LIBRARY            *
 //* - COPYBOOK COBOL EN KC02814.GRUPO6.COBOL.COPYLIB            *
 //*==============================================================*
-//SETMAP   SET MAPA=BIBMENU,MAPSET=BMSMENU
+//SETMAP   SET MAPA=BIBME06,MAPSET=BIBME06
 //*
 //PROCLIB  JCLLIB ORDER=(DFH610.CICS.ADFHPROC)
 //STEP1    EXEC DFHMAPS,

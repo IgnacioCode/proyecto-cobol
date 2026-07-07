@@ -1,10 +1,10 @@
       ***************************************************************
-      * PROGRAMA: BIBPRES - PRESTAMOS Y DEVOLUCIONES CICS/DB2     *
-      * TRANSID : PRES                                            *
+      * PROGRAMA: BIBPRE06 - PRESTAMOS Y DEVOLUCIONES CICS/DB2    *
+      * TRANSID : PR06                                            *
       * FUNCION : ALTA DE PRESTAMOS Y REGISTRO DE DEVOLUCIONES   *
       ***************************************************************
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. BIBPRES.
+       PROGRAM-ID. BIBPRE06.
        AUTHOR. ESTUDIANTE KC03G24.
        DATE-WRITTEN. 30/06/2026.
        DATE-COMPILED.
@@ -52,8 +52,8 @@
            05 FILLER                  PIC X(192) VALUE SPACES.
       *
        01 WS-CONSTANTES.
-           05 WS-MAPSET               PIC X(8) VALUE 'BMSPRES'.
-           05 WS-MAPA                 PIC X(8) VALUE 'BIBPRES'.
+           05 WS-MAPSET               PIC X(8) VALUE 'BIBPR06'.
+           05 WS-MAPA                 PIC X(8) VALUE 'BIBPR06'.
       *
        01 WS-CONTROL.
            05 WS-SQLCODE              PIC S9(9) COMP VALUE ZERO.
@@ -93,7 +93,7 @@
            05 WS-MULTA-DISP           PIC ZZZZZ9.99.
       *
            COPY DFHAID.
-           COPY BIBPRES.
+           COPY BIBPR06.
       *
        LINKAGE SECTION.
        01 DFHCOMMAREA                 PIC X(200).
@@ -107,7 +107,7 @@
            IF EIBCALEN > ZERO
                MOVE DFHCOMMAREA TO WS-COMMAREA
            END-IF
-           IF CA-PROGRAMA NOT = 'BIBPRES'
+           IF CA-PROGRAMA NOT = 'BIBPRE06'
                PERFORM PRIMERA-VEZ
            END-IF
            EVALUATE EIBAID
@@ -125,15 +125,15 @@
       *
        PRIMERA-VEZ.
            INITIALIZE WS-COMMAREA
-           MOVE 'BIBPRES' TO CA-PROGRAMA
-           MOVE LOW-VALUES TO BIBPRESO
+           MOVE 'BIBPRE06' TO CA-PROGRAMA
+           MOVE LOW-VALUES TO BIBPR06O
            MOVE 'INGRESE P PARA PRESTAMO O D PARA DEVOLUCION'
                TO MENSAJEO
            PERFORM ENVIAR-MAPA
            PERFORM RETORNAR.
       *
        ENVIAR-ACTUAL.
-           MOVE LOW-VALUES TO BIBPRESO
+           MOVE LOW-VALUES TO BIBPR06O
            MOVE 'USE ENTER PARA CONFIRMAR, PF3 PARA MENU'
                TO MENSAJEO
            PERFORM ENVIAR-MAPA
@@ -142,9 +142,9 @@
        PROCESAR-PANTALLA.
            EXEC CICS RECEIVE MAP(WS-MAPA)
                 MAPSET(WS-MAPSET)
-                INTO(BIBPRESI)
+                INTO(BIBPR06I)
            END-EXEC
-           MOVE LOW-VALUES TO BIBPRESO
+           MOVE LOW-VALUES TO BIBPR06O
            PERFORM INICIALIZAR-HOST-VARS
            PERFORM NORMALIZAR-ENTRADA
            PERFORM MOVER-ENTRADA-HOST
@@ -220,6 +220,7 @@
                        TO WS-MENSAJE
                    EXIT PARAGRAPH
                WHEN OTHER
+                   PERFORM ROLLBACK-TRANSACCION
                    PERFORM MENSAJE-ERROR-SQL
                    EXIT PARAGRAPH
            END-EVALUATE
@@ -233,6 +234,7 @@
                        TO WS-MENSAJE
                    EXIT PARAGRAPH
                WHEN OTHER
+                   PERFORM ROLLBACK-TRANSACCION
                    PERFORM MENSAJE-ERROR-SQL
                    EXIT PARAGRAPH
            END-EVALUATE
@@ -242,6 +244,7 @@
            END-IF
            PERFORM CONTAR-VENCIDOS
            IF NOT SQL-OK
+               PERFORM ROLLBACK-TRANSACCION
                PERFORM MENSAJE-ERROR-SQL
                EXIT PARAGRAPH
            END-IF
@@ -252,6 +255,7 @@
            END-IF
            PERFORM CONTAR-ACTIVOS
            IF NOT SQL-OK
+               PERFORM ROLLBACK-TRANSACCION
                PERFORM MENSAJE-ERROR-SQL
                EXIT PARAGRAPH
            END-IF
@@ -263,6 +267,7 @@
            PERFORM CALCULAR-FECHA-LIMITE
            PERFORM OBTENER-NUMERO-PRESTAMO
            IF NOT SQL-OK
+               PERFORM ROLLBACK-TRANSACCION
                PERFORM MENSAJE-ERROR-SQL
                EXIT PARAGRAPH
            END-IF
@@ -300,6 +305,7 @@
                        TO WS-MENSAJE
                    EXIT PARAGRAPH
                WHEN OTHER
+                   PERFORM ROLLBACK-TRANSACCION
                    PERFORM MENSAJE-ERROR-SQL
                    EXIT PARAGRAPH
            END-EVALUATE
@@ -554,6 +560,7 @@
        MENSAJE-ERROR-SQL.
            MOVE WS-SQLCODE TO WS-SQLCODE-DISPLAY
            STRING 'ERROR DB2 SQLCODE ' WS-SQLCODE-DISPLAY
+                  ' ' SQLERRMC(1:35)
                DELIMITED BY SIZE
                INTO WS-MENSAJE
            END-STRING.
@@ -561,21 +568,21 @@
        ENVIAR-MAPA.
            EXEC CICS SEND MAP(WS-MAPA)
                 MAPSET(WS-MAPSET)
-                FROM(BIBPRESO)
+                FROM(BIBPR06O)
                 ERASE
                 CURSOR
            END-EXEC.
       *
        RETORNAR.
            EXEC CICS RETURN
-                TRANSID('PRES')
+                TRANSID('PR06')
                 COMMAREA(WS-COMMAREA)
                 LENGTH(LENGTH OF WS-COMMAREA)
            END-EXEC.
       *
        VOLVER-MENU.
            MOVE SPACES TO WS-COMMAREA
-           EXEC CICS XCTL PROGRAM('BIBMENU')
+           EXEC CICS XCTL PROGRAM('BIBMEN06')
                 COMMAREA(WS-COMMAREA)
                 LENGTH(LENGTH OF WS-COMMAREA)
            END-EXEC.

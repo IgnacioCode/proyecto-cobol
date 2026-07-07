@@ -8,21 +8,30 @@ biblioteca usando Zowe para transferir archivos al mainframe y un emulador
 
 Programas COBOL:
 
-- `COBOL.SOURCE/BIBMENU.cbl`: transaccion `MENU`.
-- `COBOL.SOURCE/BIBCONS.cbl`: transaccion `CONS`.
-- `COBOL.SOURCE/BIBPRES.cbl`: transaccion `PRES`.
+- `COBOL.SOURCE/BIBMEN06.cbl`: transaccion `MN06`.
+- `COBOL.SOURCE/BIBCON06.cbl`: transaccion `CO06`.
+- `COBOL.SOURCE/BIBPRE06.cbl`: transaccion `PR06`.
 
 Mapas BMS:
 
-- `BMS.SOURCE/BIBMENU.bms`.
-- `BMS.SOURCE/BIBCONS.bms`.
-- `BMS.SOURCE/BIBPRES.bms`.
+- `BMS.SOURCE/BIBME06.bms`.
+- `BMS.SOURCE/BIBCO06.bms`.
+- `BMS.SOURCE/BIBPR06.bms`.
+
+Relacion programa/mapa:
+
+```text
+BIBMEN06 usa MAPSET BIBME06 y transaccion MN06.
+BIBCON06 usa MAPSET BIBCO06 y transaccion CO06.
+BIBPRE06 usa MAPSET BIBPR06 y transaccion PR06.
+```
 
 JCL:
 
 - `JCL.SOURCE/CICSMAP.jcl`: compila un mapa BMS.
 - `JCL.SOURCE/CICSPGM.jcl`: compila un programa COBOL CICS/DB2.
-- `JCL.SOURCE/CICSBIND.jcl`: bind de `BIBCONS` y `BIBPRES`.
+- `JCL.SOURCE/CICSBIND.jcl`: bind de `BIBMEN06`, `BIBCON06`
+  y `BIBPRE06`.
 
 ## Prerrequisitos
 
@@ -43,13 +52,13 @@ JCL:
 Desde la raiz del repo:
 
 ```bash
-zowe files upload file-to-data-set "BMS.SOURCE/BIBMENU.bms" "KC02814.GRUPO6.BMS.SOURCE(BIBMENU)"
-zowe files upload file-to-data-set "BMS.SOURCE/BIBCONS.bms" "KC02814.GRUPO6.BMS.SOURCE(BIBCONS)"
-zowe files upload file-to-data-set "BMS.SOURCE/BIBPRES.bms" "KC02814.GRUPO6.BMS.SOURCE(BIBPRES)"
+zowe files upload file-to-data-set "BMS.SOURCE/BIBME06.bms" "KC02814.GRUPO6.BMS.SOURCE(BIBME06)"
+zowe files upload file-to-data-set "BMS.SOURCE/BIBCO06.bms" "KC02814.GRUPO6.BMS.SOURCE(BIBCO06)"
+zowe files upload file-to-data-set "BMS.SOURCE/BIBPR06.bms" "KC02814.GRUPO6.BMS.SOURCE(BIBPR06)"
 
-zowe files upload file-to-data-set "COBOL.SOURCE/BIBMENU.cbl" "KC02814.GRUPO6.COBOL.SOURCE(BIBMENU)"
-zowe files upload file-to-data-set "COBOL.SOURCE/BIBCONS.cbl" "KC02814.GRUPO6.COBOL.SOURCE(BIBCONS)"
-zowe files upload file-to-data-set "COBOL.SOURCE/BIBPRES.cbl" "KC02814.GRUPO6.COBOL.SOURCE(BIBPRES)"
+zowe files upload file-to-data-set "COBOL.SOURCE/BIBMEN06.cbl" "KC02814.GRUPO6.COBOL.SOURCE(BIBMEN06)"
+zowe files upload file-to-data-set "COBOL.SOURCE/BIBCON06.cbl" "KC02814.GRUPO6.COBOL.SOURCE(BIBCON06)"
+zowe files upload file-to-data-set "COBOL.SOURCE/BIBPRE06.cbl" "KC02814.GRUPO6.COBOL.SOURCE(BIBPRE06)"
 
 zowe files upload file-to-data-set "JCL.SOURCE/CICSMAP.jcl" "KC02814.GRUPO6.JCL.SOURCE(CICSMAP)"
 zowe files upload file-to-data-set "JCL.SOURCE/CICSPGM.jcl" "KC02814.GRUPO6.JCL.SOURCE(CICSPGM)"
@@ -61,10 +70,16 @@ zowe files upload file-to-data-set "JCL.SOURCE/CICSBIND.jcl" "KC02814.GRUPO6.JCL
 Editar `KC02814.GRUPO6.JCL.SOURCE(CICSMAP)` y cambiar:
 
 ```jcl
-//SETMAP   SET MAPA=BIBMENU
+//SETMAP   SET MAPA=BIBME06,MAPSET=BIBME06
 ```
 
-Ejecutar una vez por cada mapa: `BIBMENU`, `BIBCONS`, `BIBPRES`.
+Ejecutar una vez por cada mapa, usando estos pares:
+
+```text
+MAPA=BIBME06,MAPSET=BIBME06
+MAPA=BIBCO06,MAPSET=BIBCO06
+MAPA=BIBPR06,MAPSET=BIBPR06
+```
 
 ```bash
 zowe jobs submit data-set "KC02814.GRUPO6.JCL.SOURCE(CICSMAP)" \
@@ -81,10 +96,10 @@ El resultado esperado es:
 Editar `KC02814.GRUPO6.JCL.SOURCE(CICSPGM)` y cambiar:
 
 ```jcl
-//SETPROG  SET PROG=BIBCONS
+//SETPROG  SET PROG=BIBMEN06
 ```
 
-Ejecutar una vez por cada programa: `BIBMENU`, `BIBCONS`, `BIBPRES`.
+Ejecutar una vez por cada programa: `BIBMEN06`, `BIBCON06`, `BIBPRE06`.
 
 ```bash
 zowe jobs submit data-set "KC02814.GRUPO6.JCL.SOURCE(CICSPGM)" \
@@ -93,11 +108,7 @@ zowe jobs submit data-set "KC02814.GRUPO6.JCL.SOURCE(CICSPGM)" \
 
 Notas:
 
-- `BIBMENU` no usa DB2, pero se puede compilar con la misma plantilla si el
-  entorno acepta `PARM.COBOL='CICS,SQL,RENT,OBJECT'`.
-- Si el entorno genera error por no haber DBRM en `BIBMENU`, compilarlo con
-  `PARM.COBOL='CICS,RENT,OBJECT'` y sin `COBOL.DBRMLIB`.
-- `BIBCONS` y `BIBPRES` usan SQL embebido y generan DBRM.
+- Los tres programas usan SQL embebido y generan DBRM.
 
 ## 4. Bind DB2
 
@@ -108,8 +119,11 @@ zowe jobs submit data-set "KC02814.GRUPO6.JCL.SOURCE(CICSBIND)" \
   --wait-for-output
 ```
 
-El JCL usa `PLAN(CURSOG06)`. Si CICS esta configurado para otro plan, por
-ejemplo `GRUPO6`, cambiar el nombre antes de ejecutar.
+El JCL bindea los DBRM actuales en `CURSOG06` y `GRUPO6`, porque el entorno
+observado usa ambos nombres segun el tipo de ejecucion. Si aparece
+`SQLCODE -805`, confirmar que se recompilaron `BIBMEN06`, `BIBCON06` y
+`BIBPRE06` antes de ejecutar este bind; el DBRM debe coincidir con el load
+module instalado en CICS.
 
 ## 5. Definir o refrescar recursos CICS
 
@@ -117,17 +131,17 @@ Si las transacciones no existen, pedir al administrador o ejecutar desde CEDA
 con el grupo que corresponda al entorno:
 
 ```text
-CEDA DEFINE PROGRAM(BIBMENU) GROUP(GRUPO6) LANGUAGE(COBOL)
-CEDA DEFINE PROGRAM(BIBCONS) GROUP(GRUPO6) LANGUAGE(COBOL)
-CEDA DEFINE PROGRAM(BIBPRES) GROUP(GRUPO6) LANGUAGE(COBOL)
+CEDA DEFINE PROGRAM(BIBMEN06) GROUP(GRUPO6) LANGUAGE(COBOL)
+CEDA DEFINE PROGRAM(BIBCON06) GROUP(GRUPO6) LANGUAGE(COBOL)
+CEDA DEFINE PROGRAM(BIBPRE06) GROUP(GRUPO6) LANGUAGE(COBOL)
 
-CEDA DEFINE MAPSET(BIBMENU) GROUP(GRUPO6)
-CEDA DEFINE MAPSET(BIBCONS) GROUP(GRUPO6)
-CEDA DEFINE MAPSET(BIBPRES) GROUP(GRUPO6)
+CEDA DEFINE MAPSET(BIBME06) GROUP(GRUPO6)
+CEDA DEFINE MAPSET(BIBCO06) GROUP(GRUPO6)
+CEDA DEFINE MAPSET(BIBPR06) GROUP(GRUPO6)
 
-CEDA DEFINE TRANSACTION(MENU) GROUP(GRUPO6) PROGRAM(BIBMENU)
-CEDA DEFINE TRANSACTION(CONS) GROUP(GRUPO6) PROGRAM(BIBCONS)
-CEDA DEFINE TRANSACTION(PRES) GROUP(GRUPO6) PROGRAM(BIBPRES)
+CEDA DEFINE TRANSACTION(MN06) GROUP(GRUPO6) PROGRAM(BIBMEN06)
+CEDA DEFINE TRANSACTION(CO06) GROUP(GRUPO6) PROGRAM(BIBCON06)
+CEDA DEFINE TRANSACTION(PR06) GROUP(GRUPO6) PROGRAM(BIBPRE06)
 
 CEDA INSTALL GROUP(GRUPO6)
 ```
@@ -135,12 +149,16 @@ CEDA INSTALL GROUP(GRUPO6)
 Si ya existian y se recompilo:
 
 ```text
-CEMT SET PROGRAM(BIBMENU) NEWCOPY
-CEMT SET PROGRAM(BIBCONS) NEWCOPY
-CEMT SET PROGRAM(BIBPRES) NEWCOPY
-CEMT SET PROGRAM(BIBMENU) PHASEIN
-CEMT SET PROGRAM(BIBCONS) PHASEIN
-CEMT SET PROGRAM(BIBPRES) PHASEIN
+CEMT SET PROGRAM(BIBMEN06) NEWCOPY
+CEMT SET PROGRAM(BIBCON06) NEWCOPY
+CEMT SET PROGRAM(BIBPRE06) NEWCOPY
+CEMT SET PROGRAM(BIBMEN06) PHASEIN
+CEMT SET PROGRAM(BIBCON06) PHASEIN
+CEMT SET PROGRAM(BIBPRE06) PHASEIN
+
+CEMT SET MAPSET(BIBME06) NEWCOPY
+CEMT SET MAPSET(BIBCO06) NEWCOPY
+CEMT SET MAPSET(BIBPR06) NEWCOPY
 ```
 
 ## 6. Probar desde emulador 3270
@@ -148,7 +166,7 @@ CEMT SET PROGRAM(BIBPRES) PHASEIN
 Ingresar a la region CICS y escribir:
 
 ```text
-MENU
+MN06
 ```
 
 Pruebas minimas:
@@ -156,8 +174,8 @@ Pruebas minimas:
 1. Menu principal:
    - `1` navega a consulta de libros.
    - `3` navega a prestamos/devoluciones.
-   - `2` informa que usuarios se mantiene por batch `USUMANT`.
-   - `4` informa que reportes se genera por batch `REPORTES`.
+   - `2` consulta DB2 y muestra resumen de usuarios.
+   - `4` consulta DB2 y muestra resumen de prestamos/libros.
    - `X` o `PF12` sale.
 
 2. Consulta de libros:
@@ -193,5 +211,5 @@ Pruebas minimas:
   recibir datos o usar `CLEAR` para reiniciar.
 - Si aparece SQL `-206`, comparar el SQL embebido contra `RUNSQL.jcl`.
 - Si aparece SQL `-818`, recompilar el COBOL y ejecutar `CICSBIND`.
-- Para depurar comandos CICS, activar `CEDF`, ejecutar `MENU`, y revisar cada
+- Para depurar comandos CICS, activar `CEDF`, ejecutar `MN06`, y revisar cada
   `SEND`, `RECEIVE`, `XCTL` y `SYNCPOINT`.

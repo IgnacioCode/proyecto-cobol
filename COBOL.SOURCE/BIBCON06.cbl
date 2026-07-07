@@ -1,10 +1,10 @@
       ***************************************************************
-      * PROGRAMA: BIBCONS - CONSULTA DE LIBROS CICS/DB2           *
-      * TRANSID : CONS                                            *
+      * PROGRAMA: BIBCON06 - CONSULTA DE LIBROS CICS/DB2          *
+      * TRANSID : CO06                                            *
       * FUNCION : BUSQUEDA POR CODIGO, TITULO, AUTOR O CATEGORIA *
       ***************************************************************
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. BIBCONS.
+       PROGRAM-ID. BIBCON06.
        AUTHOR. ESTUDIANTE KC03G24.
        DATE-WRITTEN. 30/06/2026.
        DATE-COMPILED.
@@ -20,6 +20,11 @@
       *
        01 HV-BUSQUEDA.
            05 HV-MODO                 PIC X(1).
+           05 HV-MODO-LISTAR          PIC X(1).
+           05 HV-MODO-CODIGO          PIC X(1).
+           05 HV-MODO-TITULO          PIC X(1).
+           05 HV-MODO-AUTOR           PIC X(1).
+           05 HV-MODO-CATEGORIA       PIC X(1).
            05 HV-EST-ACTIVO           PIC X(1).
            05 HV-COD-LIBRO            PIC X(10).
            05 HV-TIT-LIKE             PIC X(41).
@@ -44,8 +49,8 @@
            05 FILLER                  PIC X(92) VALUE SPACES.
       *
        01 WS-CONSTANTES.
-           05 WS-MAPSET               PIC X(8) VALUE 'BMSCONS'.
-           05 WS-MAPA                 PIC X(8) VALUE 'BIBCONS'.
+           05 WS-MAPSET               PIC X(8) VALUE 'BIBCO06'.
+           05 WS-MAPA                 PIC X(8) VALUE 'BIBCO06'.
            05 WS-FILAS-PAGINA         PIC S9(4) COMP VALUE 8.
       *
        01 WS-CONTROL.
@@ -60,7 +65,7 @@
            05 WS-STOCK-DISPLAY        PIC ZZZZ9.
       *
            COPY DFHAID.
-           COPY BIBCONS.
+           COPY BIBCO06.
       *
        LINKAGE SECTION.
        01 DFHCOMMAREA                 PIC X(200).
@@ -74,7 +79,7 @@
            IF EIBCALEN > ZERO
                MOVE DFHCOMMAREA TO WS-COMMAREA
            END-IF
-           IF CA-PROGRAMA NOT = 'BIBCONS'
+           IF CA-PROGRAMA NOT = 'BIBCON06'
                PERFORM PRIMERA-VEZ
            END-IF
            EVALUATE EIBAID
@@ -96,8 +101,8 @@
       *
        PRIMERA-VEZ.
            INITIALIZE WS-COMMAREA
-           MOVE 'BIBCONS' TO CA-PROGRAMA
-           MOVE LOW-VALUES TO BIBCONSO
+           MOVE 'BIBCON06' TO CA-PROGRAMA
+           MOVE LOW-VALUES TO BIBCO06O
            MOVE 'INGRESE CRITERIO DE BUSQUEDA'
                TO MENSAJEO
            PERFORM ENVIAR-MAPA
@@ -106,7 +111,7 @@
        NUEVA-BUSQUEDA.
            EXEC CICS RECEIVE MAP(WS-MAPA)
                 MAPSET(WS-MAPSET)
-                INTO(BIBCONSI)
+                INTO(BIBCO06I)
            END-EXEC
            PERFORM NORMALIZAR-ENTRADA
            MOVE ZERO TO CA-OFFSET
@@ -124,7 +129,7 @@
                END-IF
                PERFORM BUSCAR-Y-ENVIAR
            ELSE
-               MOVE LOW-VALUES TO BIBCONSO
+               MOVE LOW-VALUES TO BIBCO06O
                PERFORM MOVER-CRITERIOS-PANTALLA
                MOVE 'YA ESTA EN LA PRIMERA PAGINA' TO MENSAJEO
                PERFORM ENVIAR-MAPA
@@ -136,7 +141,7 @@
                ADD WS-FILAS-PAGINA TO CA-OFFSET
                PERFORM BUSCAR-Y-ENVIAR
            ELSE
-               MOVE LOW-VALUES TO BIBCONSO
+               MOVE LOW-VALUES TO BIBCO06O
                PERFORM MOVER-CRITERIOS-PANTALLA
                MOVE 'NO HAY MAS RESULTADOS' TO MENSAJEO
                PERFORM ENVIAR-MAPA
@@ -144,7 +149,7 @@
            END-IF.
       *
        ENVIAR-ACTUAL.
-           MOVE LOW-VALUES TO BIBCONSO
+           MOVE LOW-VALUES TO BIBCO06O
            PERFORM MOVER-CRITERIOS-PANTALLA
            MOVE 'USE ENTER PARA BUSCAR, PF3 PARA MENU'
                TO MENSAJEO
@@ -166,13 +171,14 @@
            END-IF.
       *
        BUSCAR-Y-ENVIAR.
-           MOVE LOW-VALUES TO BIBCONSO
+           MOVE LOW-VALUES TO BIBCO06O
            PERFORM MOVER-CRITERIOS-PANTALLA
            PERFORM PREPARAR-HOST-VARS
            PERFORM LIMPIAR-RESULTADOS
            PERFORM ABRIR-CURSOR
            IF NOT SQL-OK
                PERFORM MENSAJE-ERROR-SQL
+               PERFORM ROLLBACK-TRANSACCION
                PERFORM ENVIAR-MAPA
                PERFORM RETORNAR
            END-IF
@@ -191,6 +197,11 @@
       *
        PREPARAR-HOST-VARS.
            MOVE 'A' TO HV-EST-ACTIVO
+           MOVE 'L' TO HV-MODO-LISTAR
+           MOVE 'C' TO HV-MODO-CODIGO
+           MOVE 'T' TO HV-MODO-TITULO
+           MOVE 'A' TO HV-MODO-AUTOR
+           MOVE 'G' TO HV-MODO-CATEGORIA
            MOVE CA-COD-LIBRO TO HV-COD-LIBRO
            IF CA-COD-LIBRO NOT = SPACES
                MOVE 'C' TO HV-MODO
@@ -249,14 +260,14 @@
                 SELECT COD_LIBRO, TITULO, AUTOR, STOCK_DISPONIBLE
                   FROM KC03G24.LIBROS
                  WHERE ESTADO = :HV-EST-ACTIVO
-                   AND (:HV-MODO = 'L'
-                    OR (:HV-MODO = 'C'
+                   AND (:HV-MODO = :HV-MODO-LISTAR
+                    OR (:HV-MODO = :HV-MODO-CODIGO
                    AND COD_LIBRO = :HV-COD-LIBRO)
-                    OR (:HV-MODO = 'T'
+                    OR (:HV-MODO = :HV-MODO-TITULO
                    AND TITULO LIKE :HV-TIT-LIKE)
-                    OR (:HV-MODO = 'A'
+                    OR (:HV-MODO = :HV-MODO-AUTOR
                    AND AUTOR LIKE :HV-AUT-LIKE)
-                    OR (:HV-MODO = 'G'
+                    OR (:HV-MODO = :HV-MODO-CATEGORIA
                    AND CATEGORIA LIKE :HV-CAT-LIKE))
                  ORDER BY COD_LIBRO
            END-EXEC
@@ -307,6 +318,9 @@
            EXEC SQL
                CLOSE CUR-LIBROS
            END-EXEC.
+      *
+       ROLLBACK-TRANSACCION.
+           EXEC CICS SYNCPOINT ROLLBACK END-EXEC.
       *
        MOVER-FILA.
            MOVE HV-RES-STK TO WS-STOCK-DISPLAY
@@ -372,6 +386,7 @@
        MENSAJE-ERROR-SQL.
            MOVE WS-SQLCODE TO WS-SQLCODE-DISPLAY
            STRING 'ERROR DB2 SQLCODE ' WS-SQLCODE-DISPLAY
+                  ' ' SQLERRMC(1:35)
                DELIMITED BY SIZE
                INTO MENSAJEO
            END-STRING.
@@ -379,21 +394,21 @@
        ENVIAR-MAPA.
            EXEC CICS SEND MAP(WS-MAPA)
                 MAPSET(WS-MAPSET)
-                FROM(BIBCONSO)
+                FROM(BIBCO06O)
                 ERASE
                 CURSOR
            END-EXEC.
       *
        RETORNAR.
            EXEC CICS RETURN
-                TRANSID('CONS')
+                TRANSID('CO06')
                 COMMAREA(WS-COMMAREA)
                 LENGTH(LENGTH OF WS-COMMAREA)
            END-EXEC.
       *
        VOLVER-MENU.
            MOVE SPACES TO WS-COMMAREA
-           EXEC CICS XCTL PROGRAM('BIBMENU')
+           EXEC CICS XCTL PROGRAM('BIBMEN06')
                 COMMAREA(WS-COMMAREA)
                 LENGTH(LENGTH OF WS-COMMAREA)
            END-EXEC.
