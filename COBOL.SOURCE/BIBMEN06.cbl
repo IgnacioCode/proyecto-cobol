@@ -110,9 +110,7 @@
                 MAPSET(WS-MAPSET)
                 INTO(BIBME06I)
            END-EXEC
-           IF OPCIONI = LOW-VALUES
-               MOVE SPACE TO OPCIONI
-           END-IF
+           PERFORM NORMALIZAR-ENTRADA
            MOVE 'BIBMEN06' TO CA-PROGRAMA
            EVALUATE OPCIONI
                WHEN '1'
@@ -140,7 +138,6 @@
                    PERFORM ENVIAR-MAPA
                    PERFORM RETORNAR
                WHEN 'X'
-               WHEN 'x'
                    PERFORM SALIR
                WHEN OTHER
                    MOVE LOW-VALUES TO BIBME06O
@@ -149,6 +146,12 @@
                    PERFORM ENVIAR-MAPA
                    PERFORM RETORNAR
            END-EVALUATE.
+      *
+       NORMALIZAR-ENTRADA.
+           IF OPCIONI = LOW-VALUES
+               MOVE SPACE TO OPCIONI
+           END-IF
+           MOVE FUNCTION UPPER-CASE(OPCIONI) TO OPCIONI.
       *
        PREPARAR-MAPA.
            MOVE LOW-VALUES TO BIBME06O

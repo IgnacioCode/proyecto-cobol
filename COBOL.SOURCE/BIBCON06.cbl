@@ -160,15 +160,19 @@
            IF CODLIBI = LOW-VALUES
                MOVE SPACES TO CODLIBI
            END-IF
+           MOVE FUNCTION UPPER-CASE(CODLIBI) TO CODLIBI
            IF TITULOI = LOW-VALUES
                MOVE SPACES TO TITULOI
            END-IF
+           MOVE FUNCTION UPPER-CASE(TITULOI) TO TITULOI
            IF AUTORI = LOW-VALUES
                MOVE SPACES TO AUTORI
            END-IF
+           MOVE FUNCTION UPPER-CASE(AUTORI) TO AUTORI
            IF CATEGOI = LOW-VALUES
                MOVE SPACES TO CATEGOI
-           END-IF.
+           END-IF
+           MOVE FUNCTION UPPER-CASE(CATEGOI) TO CATEGOI.
       *
        BUSCAR-Y-ENVIAR.
            MOVE LOW-VALUES TO BIBCO06O
@@ -264,11 +268,11 @@
                     OR (:HV-MODO = :HV-MODO-CODIGO
                    AND COD_LIBRO = :HV-COD-LIBRO)
                     OR (:HV-MODO = :HV-MODO-TITULO
-                   AND TITULO LIKE :HV-TIT-LIKE)
+                   AND UPPER(TITULO) LIKE :HV-TIT-LIKE)
                     OR (:HV-MODO = :HV-MODO-AUTOR
-                   AND AUTOR LIKE :HV-AUT-LIKE)
+                   AND UPPER(AUTOR) LIKE :HV-AUT-LIKE)
                     OR (:HV-MODO = :HV-MODO-CATEGORIA
-                   AND CATEGORIA LIKE :HV-CAT-LIKE))
+                   AND UPPER(CATEGORIA) LIKE :HV-CAT-LIKE))
                  ORDER BY COD_LIBRO
            END-EXEC
            EXEC SQL

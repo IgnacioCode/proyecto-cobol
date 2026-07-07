@@ -151,10 +151,8 @@
            PERFORM OBTENER-FECHA-HOY
            EVALUATE OPERAI
                WHEN 'P'
-               WHEN 'p'
                    PERFORM PROCESAR-PRESTAMO
                WHEN 'D'
-               WHEN 'd'
                    PERFORM PROCESAR-DEVOLUCION
                WHEN OTHER
                    MOVE 'OPERACION INVALIDA. USE P O D'
@@ -179,18 +177,23 @@
            IF OPERAI = LOW-VALUES
                MOVE SPACE TO OPERAI
            END-IF
+           MOVE FUNCTION UPPER-CASE(OPERAI) TO OPERAI
            IF NUMPREI = LOW-VALUES
                MOVE SPACES TO NUMPREI
            END-IF
+           MOVE FUNCTION UPPER-CASE(NUMPREI) TO NUMPREI
            IF CODUSUI = LOW-VALUES
                MOVE SPACES TO CODUSUI
            END-IF
+           MOVE FUNCTION UPPER-CASE(CODUSUI) TO CODUSUI
            IF CODLIBI = LOW-VALUES
                MOVE SPACES TO CODLIBI
            END-IF
+           MOVE FUNCTION UPPER-CASE(CODLIBI) TO CODLIBI
            IF OBSERVI = LOW-VALUES
                MOVE SPACES TO OBSERVI
-           END-IF.
+           END-IF
+           MOVE FUNCTION UPPER-CASE(OBSERVI) TO OBSERVI.
       *
        MOVER-ENTRADA-HOST.
            MOVE CODUSUI TO HV-COD-USUARIO
